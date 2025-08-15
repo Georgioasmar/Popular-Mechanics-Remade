@@ -2,7 +2,7 @@ import pygame
 import math
 
 class Portal:
-    def __init__(self, x, y, rotation):
+    def __init__(self, x, y, rotation, color=(0, 0, 255)):
         self.pos = pygame.Vector2(x, y)
         self.rotation = rotation  # degrees
         self.linked_portal = None
@@ -10,10 +10,11 @@ class Portal:
         self.width = 40
         self.height = 100
         self.rect = pygame.Rect(x - self.width//2, y - self.height//2, self.width, self.height)
+        self.color = color
 
     def draw(self, screen):
-        # Draw oval portal
-        pygame.draw.ellipse(screen, (0, 0, 255), self.rect, 3)
+        # Draw oval portal with its color
+        pygame.draw.ellipse(screen, self.color, self.rect, 3)
     
     def point_inside_ellipse(self, point):
         # Check if a point is inside the elliptical portal
@@ -27,6 +28,21 @@ class Portal:
 
 # Player class needs prev_pos to track last frame position
 class Player:
+
+    def shoot_portal(self, portal, shoot_distance=150):
+        """
+        Shoot the given portal in the last direction the player was walking.
+        """
+        direction = self.last_direction
+        if direction.length_squared() == 0:
+            direction = pygame.Vector2(1, 0)  # Default right
+        portal_pos = self.pos + direction * shoot_distance
+        portal_angle = math.degrees(math.atan2(direction.y, direction.x))
+        portal.pos = portal_pos
+        portal.rotation = portal_angle
+        portal.rect.center = (int(portal_pos.x), int(portal_pos.y))
+
+        
     def __init__(self, x, y):
         self.pos = pygame.Vector2(x, y)
         self.prev_pos = pygame.Vector2(x, y)
@@ -35,6 +51,16 @@ class Player:
         self.radius = 10
         self.current_portal = None    # Portal player is currently inside
         self.can_teleport = True      # Whether player can teleport now
+        self.last_direction = pygame.Vector2(1, 0)  # Default facing right
+        # Load player sprite
+        self.sprite = pygame.image.load('Portals/Sprites/player.png').convert_alpha()
+
+        # Scale the sprite to a smaller size, e.g., 32x32 pixels
+        new_size = (15, 40)  # width, height in pixels
+        self.sprite = pygame.transform.smoothscale(self.sprite, new_size)
+
+        self.sprite_rect = self.sprite.get_rect(center=(int(x), int(y)))
+
 
     def handle_input(self, dt):
         keys = pygame.key.get_pressed()
@@ -43,7 +69,9 @@ class Player:
         if keys[pygame.K_s]: accel.y += 1
         if keys[pygame.K_a]: accel.x -= 1
         if keys[pygame.K_d]: accel.x += 1
+
         if accel.length_squared() > 0:
+            self.last_direction = accel.normalize()
             accel = accel.normalize() * self.speed
         self.vel = accel
 
@@ -52,7 +80,9 @@ class Player:
         self.pos += self.vel * dt
 
     def draw(self, screen):
-        pygame.draw.circle(screen, (0, 0, 0), (int(self.pos.x), int(self.pos.y)), self.radius)
+        # Update sprite rect center to current position
+        self.sprite_rect.center = (int(self.pos.x), int(self.pos.y))
+        screen.blit(self.sprite, self.sprite_rect)
 
 
 def teleport(player, from_portal):
@@ -74,6 +104,8 @@ def teleport(player, from_portal):
         vx * math.cos(delta_angle) - vy * math.sin(delta_angle),
         vx * math.sin(delta_angle) + vy * math.cos(delta_angle)
     )
+
+
 
 def update_portal_teleport(player, portal_a, portal_b):
     # Check if player is inside either portal using elliptical collision
@@ -103,22 +135,5 @@ def update_portal_teleport(player, portal_a, portal_b):
             player.can_teleport = True
 
 def draw_player_with_ghost(player, screen):
-    # Draw normal player
+    # Only draw the real player
     player.draw(screen)
-
-    # If inside a portal, draw player's "ghost" on the linked portal side
-    if player.current_portal is not None:
-        linked_portal = player.current_portal.linked_portal
-        if linked_portal is not None:
-            # Calculate relative position and rotation like in teleport function
-            relative_pos = player.pos - player.current_portal.pos
-            delta_angle = math.radians(linked_portal.rotation - player.current_portal.rotation + 180)
-
-            rotated_pos = pygame.Vector2(
-                relative_pos.x * math.cos(delta_angle) - relative_pos.y * math.sin(delta_angle),
-                relative_pos.x * math.sin(delta_angle) + relative_pos.y * math.cos(delta_angle)
-            )
-            ghost_pos = linked_portal.pos + rotated_pos
-
-            # Draw the "ghost" player at ghost_pos (same size/color but grayed out)
-            pygame.draw.circle(screen, (100, 100, 100), (int(ghost_pos.x), int(ghost_pos.y)), player.radius)
