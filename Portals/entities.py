@@ -11,6 +11,7 @@ class Portal:
         self.height = 100
         self.rect = pygame.Rect(x - self.width//2, y - self.height//2, self.width, self.height)
         self.color = color
+        self.platform = None  # If not None, portal follows platform
 
     def draw(self, screen):
         # Draw oval portal with its color
@@ -29,9 +30,10 @@ class Portal:
 # Player class needs prev_pos to track last frame position
 class Player:
 
-    def shoot_portal(self, portal, shoot_distance=150):
+    def shoot_portal(self, portal, shoot_distance=150, platform_rect=None, platform_ref=None):
         """
         Shoot the given portal in the last direction the player was walking.
+        If the portal spawns on the platform, assign the platform to the portal.
         """
         direction = self.last_direction
         if direction.length_squared() == 0:
@@ -41,6 +43,11 @@ class Player:
         portal.pos = portal_pos
         portal.rotation = portal_angle
         portal.rect.center = (int(portal_pos.x), int(portal_pos.y))
+        # Platform assignment logic (forgiving: any overlap)
+        if platform_rect and portal.rect.colliderect(platform_rect):
+            portal.platform = platform_ref
+        else:
+            portal.platform = None
 
         
     def __init__(self, x, y):
