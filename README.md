@@ -1,94 +1,38 @@
+# Portal Mechanics Remake
 
-# Portal Mechanics Demo
-## Overview
+A small Python/Pygame project exploring how portal-style movement can work in a 2D game. The demo focuses on linked portals, collision-aware placement, moving platforms, and preserving player movement through a portal transition.
 
-This project explores portal mechanics in games:
+**Watch the walkthrough:**
 
-- Bidirectional teleportation
-- Portals on moving platforms
-- Finite state machine-style puzzles
+[![Watch the portal mechanics walkthrough](https://img.youtube.com/vi/UpcC1tcNduc/maxresdefault.jpg)](https://www.youtube.com/watch?v=UpcC1tcNduc)
 
-**Watch the explanation video:**  
-[![Watch the demo](https://img.youtube.com/vi/UpcC1tcNduc/maxresdefault.jpg)](https://www.youtube.com/watch?v=UpcC1tcNduc)
+## Mechanics explored
 
----
+- Linked portal pairs with position and orientation
+- Player teleportation between portals, including velocity rotation
+- Portals attached to a moving platform and updated as it moves
+- Simple collision checks for portal placement
 
-## Portal Class
+The code is a focused mechanics demo, not a recreation of the full Portal game.
 
-Portals store the following properties (amongst many) their position, rotation, linked portal and optional platform reference.
+## Run the demo
 
-```python
-self.pos = pygame.Vector2(x, y)
-self.rotation = rotation    # degrees
-self.linked_portal = None   # portal reference
-self.platform = None        # platform reference
-````
-
----
-
-## Player Portal Shooting
-
-Shoot a portal in the direction the player faces, if the portal collides with a platform, link it
-
-```python
-portal.pos = player.pos + player.last_direction * 150
-
-if platform_rect and portal.rect.colliderect(platform_rect):
-    portal.platform = platform
-else:
-            portal.platform = None
-```
-
----
-
-## Teleportation Logic
-
-Move the player to the linked portal, adjusting position and velocity:
-
-```python
-player.pos = to_portal.pos + rotated_pos
-player.vel = player.vel.rotate(delta_angle)
-```
-
----
-
-## Portals on Moving Platforms
-
-Update portal coordinates dynamically with the platform:
-
-```python
-if portal.platform == 'platform':
-    portal.pos.x = platform_x + portal.offset 
-    # portal.offset = Width/2 for siplicity
-```
-
----
-
-## Finite State Machine Example
-
-Multiple identical rooms simulate states:
-
-* Correct door → move forward
-* Wrong door → back to start
-
----
-
-## Getting Started
+Requires Python 3 and Pygame. Run the program from the `Portals` directory so its local module and sprite paths resolve correctly.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/portal-demo.git
-pip install pygame
+git clone https://github.com/Georgioasmar/Popular-Mechanics-Remade.git
+cd Popular-Mechanics-Remade/Portals
+python -m pip install pygame
 python demo.py
 ```
 
----
+## Project files
 
-## Project Structure
+- `Portals/demo.py` — game loop, player, portals, and moving platform
+- `Portals/entities.py` — portal and player behavior
+- `Portals/game.py` — additional game code
+- `Portals/Sprites/` — visual assets
 
-```
-portal-demo/
-├─ demo.py
-├─ entities.py
-└─ README.md
-```
+## What I learned
 
+This project helped me work through 2D vectors, collision geometry, object-oriented game entities, and the details of updating both position and velocity during a teleport.
